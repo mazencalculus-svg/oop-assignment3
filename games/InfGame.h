@@ -3,7 +3,7 @@ private:
     static constexpr char BLANK = ' ';
     queue<int> hist; //10r+c where r and c is row and col
 public:
-    NumBoard();
+    InfBoard();
 
     bool update_board(const bgf::Move<char>& move) override;
     
@@ -12,4 +12,12 @@ public:
 
 
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+};
+
+class InfConsoleUI : public bgf::ConsoleUI<char> {
+public:
+    InfConsoleUI();
+
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
 };
