@@ -78,16 +78,16 @@ NumConsoleUI::NumConsoleUI() : bgf::ConsoleUI<int>(3) {
 array<shared_ptr<bgf::Player<int>>, 2> NumConsoleUI::setup_players() {
     array<shared_ptr<bgf::Player<int>>, 2> players;
 
-    string name1 = prompt_player_name("Player 1");
-    bgf::PlayerType type1 = prompt_player_type("Player 1");
+    string name1 = prompt_player_name("Player 1(odd only)");
+    bgf::PlayerType type1 = prompt_player_type("Player 1(odd only)");
     if (type1 == bgf::PlayerType::RANDOM) {
         players[0] = make_shared<bgf::RandomPlayer<int>>(name1, 1);
     } else {
         players[0] = make_shared<bgf::Player<int>>(name1, 1, type1);
     }
 
-    string name2 = prompt_player_name("Player 2");
-    bgf::PlayerType type2 = prompt_player_type("Player 2");
+    string name2 = prompt_player_name("Player 2 (even only)");
+    bgf::PlayerType type2 = prompt_player_type("Player 2 (even only)");
     if (type2 == bgf::PlayerType::RANDOM) {
         players[1] = make_shared<bgf::RandomPlayer<int>>(name2, 2);
     } else {
