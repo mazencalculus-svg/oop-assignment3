@@ -22,3 +22,18 @@ bool NumBoard::is_win(const bgf::Player<int>& player) const {
         return true;
     }
     return false; }
+
+
+
+
+
+bool NumBoard::is_draw(const bgf::Player<int>& player) const {
+    if (is_win(player)) {
+        return false;
+    }
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            if (board[i][j] == BLANK) {
+                return false;
+    } } }
+    return true; }
