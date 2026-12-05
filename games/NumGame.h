@@ -8,7 +8,7 @@
 class NumBoard : public bgf::Board<int> {
 private:
     static constexpr int BLANK = 0;
-    vector<bool> used;
+    std::vector<bool> used;
 public:
     NumBoard();
 
@@ -22,7 +22,7 @@ public:
 };
 class NumConsoleUI : public bgf::ConsoleUI<int> {
 public:
-    NumConsoleUIConsoleUI();
+    NumConsoleUI();
 
     std::array<std::shared_ptr<bgf::Player<int>>, 2> setup_players() override;
     std::optional<bgf::Move<int>> get_human_move(const bgf::Player<int>& player) override;

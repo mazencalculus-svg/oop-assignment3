@@ -4,11 +4,11 @@
 #include <optional>
 #include <string>
 #include <vector>
-
+#include <queue>
 class InfBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
-    queue<int> hist; //10r+c where r and c is row and col
+    std::queue<int> hist; //10r+c where r and c is row and col
 public:
     InfBoard();
 
