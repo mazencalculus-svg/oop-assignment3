@@ -1,6 +1,7 @@
 #include "NumGame.h"
 #include <iostream>
 
+
 bool NumBoard::is_win(const bgf::Player<int>& player) const {
     for (int i = 0; i < 3; ++i) {
         if (board[i][0] != BLANK && board[i][1] != BLANK && board[i][2] != BLANK &&
