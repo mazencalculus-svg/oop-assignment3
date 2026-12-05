@@ -1,6 +1,6 @@
 #include "NumGame.h"
 #include <iostream>
-
+using namespace std;
 
 bool NumBoard::is_win(const bgf::Player<int>& player) const {
     for (int i = 0; i < 3; ++i) {
