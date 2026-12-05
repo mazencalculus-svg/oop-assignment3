@@ -1,3 +1,10 @@
+#include "BoardGame_Framework.h" 
+#include <array>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
 class NumBoard : public bgf::Board<int> {
 private:
     static constexpr int BLANK = 0;

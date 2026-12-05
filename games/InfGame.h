@@ -1,3 +1,10 @@
+#include "BoardGame_Framework.h" 
+#include <array>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
 class InfBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
