@@ -1,8 +1,9 @@
 #include "InfGame.h"
+#include <iostream>
 
+using namespace std;
 
-
-    InfBoard::InfBoard() : bgf::Board<char>(3, 3, ' ') {}
+InfBoard::InfBoard() : bgf::Board<char>(3, 3, ' ') {}
 
 std::vector<bgf::Move<char>> InfBoard::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
@@ -37,10 +38,7 @@ bool InfBoard::update_board(const bgf::Move<char>& move) {
 }
 
 
-#include "InfGame.h"
-#include <iostream>
 
-using namespace std;
 
 // returns true if this player has 3 in a row
 bool InfBoard::is_win(const bgf::Player<char>& player) const {
