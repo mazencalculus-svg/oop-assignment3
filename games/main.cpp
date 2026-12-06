@@ -1,17 +1,10 @@
 #include "BoardGame_Framework.h"
-#include "XO_Game.h"
+
 #include "InfGame.h"
 #include "NumGame.h"
 #include <iostream>
 
-void play_xo() {
-    auto ui = std::make_shared<XOConsoleUI>();
-    auto board = std::make_shared<XOBoard>();
-    auto players = ui->setup_players();
 
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
 void play_num() {
     auto ui = std::make_shared<NumConsoleUI>();
     auto board = std::make_shared<NumBoard>();
@@ -33,7 +26,7 @@ int main() {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
-            << "1. Classic X-O (3x3)\n"
+            
             << "9. numurical x-o\n"
             << "11. infinity xo)\n"
             << "0. Exit\n"
@@ -49,9 +42,7 @@ int main() {
         if (choice == 0) break;
 
         switch (choice) {
-        case 1:
-            play_xo();
-            break;
+       
         case 9 :
             play_num();
             break;
