@@ -30,9 +30,9 @@ bool InfBoard::update_board(const bgf::Move<char>& move) {
         int oldest = hist.front();
         hist.pop();
         board[oldest / 10][oldest % 10] = BLANK;
-    
-    return true;
     }
+return true;
+}
 
 
 
