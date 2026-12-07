@@ -18,25 +18,21 @@ std::vector<bgf::Move<char>> InfBoard::get_valid_moves(char symbol) const {
 
 
 bool InfBoard::update_board(const bgf::Move<char>& move) {
-     int x = move.get_x();
+    int x = move.get_x();
     int y = move.get_y();
     if (!in_bounds(x, y) || board[x][y] != BLANK) return false;
+
+    board[x][y] = move.get_symbol();
+    hist.push(10 * x + y);
+    ++n_moves;
 
     if (hist.size() == 6) {
         int oldest = hist.front();
         hist.pop();
         board[oldest / 10][oldest % 10] = BLANK;
-    }
-
-   
-
     
-    board[x][y] = move.get_symbol();
-    hist.push(10 * x + y);
-    ++n_moves;
     return true;
-}
-
+    }
 
 
 
