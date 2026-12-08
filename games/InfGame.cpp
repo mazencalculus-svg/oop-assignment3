@@ -76,20 +76,26 @@ array<shared_ptr<bgf::Player<char>>, 2> InfConsoleUI::setup_players() {
     string p1name = prompt_player_name("Player 1 (X)");
     bgf::PlayerType p1type = prompt_player_type("Player 1 (X)");
     shared_ptr<bgf::Player<char>> p1;
-    if (p1type == bgf::PlayerType::RANDOM) {
-        p1 = make_shared<bgf::RandomPlayer<char>>(p1name, 'X');
-    } else {
+    if (p1type == bgf::PlayerType::HUMAN) {
         p1 = make_shared<bgf::Player<char>>(p1name, 'X', p1type);
+      
+    } else {
+        if (p1type == bgf::PlayerType::AI) cout << "No smart ai for this game defaulting to random player instead" << endl;
+        p1 = make_shared<bgf::RandomPlayer<char>>(p1name, 'X');
     }
 
     // player 2 is O
     string p2name = prompt_player_name("Player 2 (O)");
     bgf::PlayerType p2type = prompt_player_type("Player 2 (O)");
     shared_ptr<bgf::Player<char>> p2;
-    if (p2type == bgf::PlayerType::RANDOM) {
-        p2 = make_shared<bgf::RandomPlayer<char>>(p2name, 'O');
-    } else {
+    
+    if (p2type == bgf::PlayerType::HUMAN) {
         p2 = make_shared<bgf::Player<char>>(p2name, 'O', p2type);
+
+    }
+    else {
+        if (p2type == bgf::PlayerType::AI) cout << "No smart ai for this game defaulting to random player instead" << endl;
+        p2 = make_shared<bgf::RandomPlayer<char>>(p2name, 'O');
     }
 
     return {p1, p2};

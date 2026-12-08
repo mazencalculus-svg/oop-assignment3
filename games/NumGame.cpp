@@ -80,18 +80,23 @@ array<shared_ptr<bgf::Player<int>>, 2> NumConsoleUI::setup_players() {
 
     string name1 = prompt_player_name("Player 1(odd only)");
     bgf::PlayerType type1 = prompt_player_type("Player 1(odd only)");
-    if (type1 == bgf::PlayerType::RANDOM) {
-        players[0] = make_shared<bgf::RandomPlayer<int>>(name1, 1);
-    } else {
+    if (type1 == bgf::PlayerType::HUMAN) {
+        
         players[0] = make_shared<bgf::Player<int>>(name1, 1, type1);
+    }
+    else {
+        if (type1 == bgf::PlayerType::AI) cout << "No smart ai player for this game defaulting to random instead" << endl;
+        players[0] = make_shared<bgf::RandomPlayer<int>>(name1, 1);
     }
 
     string name2 = prompt_player_name("Player 2 (even only)");
     bgf::PlayerType type2 = prompt_player_type("Player 2 (even only)");
-    if (type2 == bgf::PlayerType::RANDOM) {
-        players[1] = make_shared<bgf::RandomPlayer<int>>(name2, 2);
-    } else {
+    if (type2 == bgf::PlayerType::HUMAN) {
         players[1] = make_shared<bgf::Player<int>>(name2, 2, type2);
+    } else {
+        if (type2 == bgf::PlayerType::AI) cout << "No smart ai player for this game defaulting to random instead" << endl;
+       
+        players[1] = make_shared<bgf::RandomPlayer<int>>(name2, 2);
     }
 
     return players;
