@@ -15,7 +15,7 @@ public:
     InfBoard();
 
     bool update_board(const bgf::Move<char>& move) override;
-    
+    bool simple_is_win(char symbol) const;
     bool is_win(const bgf::Player<char>& player) const override;
     bool is_draw(const bgf::Player<char>& player) const override;
 
