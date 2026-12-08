@@ -1,0 +1,24 @@
+// File with team details and who did which part of the code
+SECTION:       S39,40
+
+ZIP_FILE:      A3_S39,S40_Part1_Hagar_20250800_20250867_20250884_20250079.zip
+
+ID1:           20250884
+NAME1:         Mazen Mohamed Abdelrahman Mohamed
+FILES1:        InfGame.h,NumGame.h,NumGame.cpp,main.cpp
+
+ID2:           20250800
+NAME2:         Ahmad Hany Ibrahim Akrab
+FILES2:        NumGame.h,NumGame.cpp
+
+ID3:           20250867
+NAME3:         Omar Mohamed Abdelrahman Ali 
+FILES3:        InfGame.h,InfGame.cpp
+
+ID4:           20250079
+NAME4:         Adham Kamal Muhammed Abu-Elfotouh 
+FILES4:        InfGame.h,InfGame.cpp
+
+GITHUB:        https://github.com/mazencalculus-svg/oop-assignment3
+VIDEO_DESIGN:  
+VIDEO_GUI:     
