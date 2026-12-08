@@ -1,9 +1,10 @@
 #include "NumGame.h"
-
+#include <iostream>
+using namespace std;
  NumBoard::NumBoard() : bgf::Board<int>(3,3,NumBoard::BLANK),used(9,false){}
 
  bool NumBoard::update_board(const bgf::Move<int>& move){
-
+        //valdition before updating
         if( n_moves % 2 == move.get_symbol() % 2 || !in_bounds(move.get_x(),move.get_y()) || board[move.get_x()][move.get_y()] != BLANK || move.get_symbol() >9 || move.get_symbol()<1 || used[move.get_symbol()-1]) return false;
         board[move.get_x()][move.get_y()] = move.get_symbol();
         used[move.get_symbol()-1] = true;
@@ -18,7 +19,7 @@ std::vector<bgf::Move<int>> NumBoard::get_valid_moves(int symbol) const {
 
     for (int i = 0; i < rows; ++i) {
         for (int j = 0; j < columns; ++j) {
-            for(int k =symbol;k<=9;k+=2){
+            for(int k =symbol;k<=9;k+=2){ //checks odd numbers only for first player even for second player
                 if (board[i][j] == BLANK && !used[k-1]) {
                 moves.push_back(bgf::Move<int>(i,j,k));
             }
@@ -29,11 +30,10 @@ std::vector<bgf::Move<int>> NumBoard::get_valid_moves(int symbol) const {
 }
 
 
-#include "NumGame.h"
-#include <iostream>
-using namespace std;
+//checks for win
 
 bool NumBoard::is_win(const bgf::Player<int>& player) const {
+    //checks rows and cols
     for (int i = 0; i < 3; ++i) {
         if (board[i][0] != BLANK && board[i][1] != BLANK && board[i][2] != BLANK &&
             board[i][0] + board[i][1] + board[i][2] == 15) {
@@ -43,7 +43,7 @@ bool NumBoard::is_win(const bgf::Player<int>& player) const {
             board[0][i] + board[1][i] + board[2][i] == 15) {
             return true;
         }
-    }
+    } //diagonals
     if (board[0][0] != BLANK && board[1][1] != BLANK && board[2][2] != BLANK &&
         board[0][0] + board[1][1] + board[2][2] == 15) {
         return true;

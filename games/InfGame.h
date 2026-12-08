@@ -10,7 +10,7 @@
 class InfBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
-    std::queue<int> hist; //10r+c where r and c is row and col
+    std::queue<int> hist; //10r+c where r and c is row and col to use 4 bytes instead of 8 (there is only 3 cols and rows so pair of ints is a waste)
 public:
     InfBoard();
 
