@@ -5,7 +5,11 @@ using namespace std;
 
 
 
-PyrBoard::PyrBoard() : bgf::Board<char>(3, 5, ' ') {}
+PyrBoard::PyrBoard() : bgf::Board<char>(3, 5, '#') {
+    for (int i = 0; i < rows; ++i)
+        for (int j = 2-i; j <= 2+i; ++j) //loop over pyramide shape only
+           board[i][j]= BLANK;
+}
 // returns true if this player has 3 in a row
 bool PyrBoard::is_win(const bgf::Player<char>& player) const {
     char sym = player.get_symbol();
@@ -125,6 +129,12 @@ bool PyrBoard::undo_move(const bgf::Move<char>& move) {
 std::unique_ptr<bgf::Board<char>> PyrBoard::clone() const {
     return std::make_unique<PyrBoard>(*this);
 }
+
+
+
+
+
+
 
 //smartai
 
