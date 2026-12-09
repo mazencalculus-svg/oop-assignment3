@@ -4,7 +4,7 @@
 #include <optional>
 #include <string>
 #include <vector>
-<algorithm>
+#include <algorithm>
 class PyrBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
