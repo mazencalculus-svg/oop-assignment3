@@ -2,6 +2,7 @@
 
 #include "InfGame.h"
 #include "NumGame.h"
+#include "PyrGame.h"
 #include <iostream>
 
 
@@ -21,12 +22,20 @@ void play_inf() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_pyr() {
+    auto ui = std::make_shared<PyrConsoleUI>();
+    auto board = std::make_shared<PyrBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
-            
+            << "8. Pyramide x-o\n"
             << "9. numurical x-o\n"
             << "11. infinity xo)\n"
             << "0. Exit\n"
@@ -42,7 +51,9 @@ int main() {
         if (choice == 0) break;
 
         switch (choice) {
-       
+       case 8 :
+            play_pyr();
+            break;
         case 9 :
             play_num();
             break;
