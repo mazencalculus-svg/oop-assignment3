@@ -44,6 +44,11 @@ MemConsoleUI::MemConsoleUI() : bgf::ConsoleUI<char>(3) {
 }
 //overriden to dispaly places of hidden cells not their symbol
 vector<vector<char>> MemBoard::get_display_matrix() const{
+    {// dummy players to find if a draw or win has happened
+    bgf::Player<char> tmp_p1("",'X',bgf::PlayerType::HUMAN);
+    bgf::Player<char> tmp_p2("",'O',bgf::PlayerType::HUMAN);
+    if(is_draw(tmp_p1) || is_win(tmp_p1) || is_draw(tmp_p2) || is_win(tmp_p2)) return board;
+    }
     vector<vector<char>> ans(3,vector<char>(3,BLANK));
     for(int i =0;i<3;i++){
         for(int j =0;j<3;j++){
