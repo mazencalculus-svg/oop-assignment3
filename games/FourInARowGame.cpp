@@ -1,9 +1,9 @@
-#include "FourInARow.h"
+#include "FourInARowGame.h"
 #include <iostream>
 
-FourInARowBoard::FourInARowBoard() : bgf::Board<char>(6, 7, BLANK) {}
+FourInARowGame::FourInARowGame() : bgf::Board<char>(6, 7, BLANK) {}
 
-std::vector<bgf::Move<char>> FourInARowBoard::get_valid_moves(char symbol) const {
+std::vector<bgf::Move<char>> FourInARowGame::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
 
     for (int j = 0; j < columns; ++j)
@@ -17,7 +17,7 @@ std::vector<bgf::Move<char>> FourInARowBoard::get_valid_moves(char symbol) const
 }
 
 // only the column matters, the mark falls to the lowest empty row
-bool FourInARowBoard::update_board(const bgf::Move<char>& move) {
+bool FourInARowGame::update_board(const bgf::Move<char>& move) {
     int col = move.get_y();
     char symbol = move.get_symbol();
 
@@ -34,7 +34,7 @@ bool FourInARowBoard::update_board(const bgf::Move<char>& move) {
 }
 
 // 4 of the same symbol in a row, column or diagonal
-bool FourInARowBoard::has_line(char symbol) const {
+bool FourInARowGame::has_line(char symbol) const {
     const int dirs[4][2] = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
 
     for (int i = 0; i < rows; ++i)
@@ -49,12 +49,12 @@ bool FourInARowBoard::has_line(char symbol) const {
     return false;
 }
 
-bool FourInARowBoard::is_win(const bgf::Player<char>& player) const {
+bool FourInARowGame::is_win(const bgf::Player<char>& player) const {
     return has_line(player.get_symbol());
 }
 
 // full board and nobody made 4, the engine checks is_win first
-bool FourInARowBoard::is_draw(const bgf::Player<char>& player) const {
+bool FourInARowGame::is_draw(const bgf::Player<char>& player) const {
     return n_moves == rows * columns;
 }
 
