@@ -75,10 +75,6 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> FourInARowConsoleUI::setup_pla
         ? std::make_shared<bgf::Player<char>>(n2, 'O', t2)
         : std::make_shared<bgf::RandomPlayer<char>>(n2, 'O');
 
-    // AI plays random
-    if (t1 == bgf::PlayerType::AI || t2 == bgf::PlayerType::AI)
-        std::cout << "no smart ai player for this game, using a random computer instead" << std::endl;
-
     return {p1, p2};
 }
 
