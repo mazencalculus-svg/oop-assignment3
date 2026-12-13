@@ -7,9 +7,18 @@ vector<bgf::Move<char>> FBFBoard::get_valid_moves(char symbol) const {
 
     for (int i = 0; i < rows; ++i) {
         for (int j = 0; j < columns; ++j) {
-            if (board[i][j] == BLANK) {
-                moves.push_back(bgf::Move<char>(i, j, symbol));
-            
+            if (board[i][j] == symbol) {
+                for(int k = 0;k<4;k++){
+                    //first two chang  i dir others change j dir,odd k -> -ve sign +ve otherwise
+                    int a = i + (k<2)*(1-2*(k % 2)), b = j + (k>=2)*(1-2*(k % 2));
+                
+                if(in_bounds( a,b) && board[a][b]==BLANK){
+                    
+                    moves.push_back(bgf::Move<char>(a, b, symbol,i,j));
+                  
+                   
+                }
+                }
     }}}
 
     return moves;
@@ -88,32 +97,42 @@ array<shared_ptr<bgf::Player<char>>, 2> FBFConsoleUI::setup_players() {
 }
 
 optional<bgf::Move<char>> FBFConsoleUI::get_human_move(const bgf::Player<char>& player) {
-    int r, c;
-    cout << player.get_name() << ", enter row, col";
-    cin >> r >> c;
+    int r1, c1,r2, c2;
+    cout << player.get_name() << ", enter row, col of token to  be moved";
+    cin >> r1 >> c1;
     // user typed something that isn't a number
     if (cin.fail()) {
         cin.clear();
         cin.ignore(1000, '\n');
         return nullopt;
     }
-    return bgf::Move<char>(r, c, player.get_symbol());
+    cout << player.get_name() << ", enter row, col where it is going to move";
+    cin >> r2 >> c2;
+    // user typed something that isn't a number
+    if (cin.fail()) {
+        cin.clear();
+        cin.ignore(1000, '\n');
+        return nullopt;
+    }
+    return bgf::Move<char>(r2, c2, player.get_symbol(), r1,c1);
 }
 
 
 bool FBFBoard::update_board(const bgf::Move<char>& move) {
     int row = move.get_x();
     int col = move.get_y();
-
-    if (!in_bounds(row, col)) {
+    int frow = move.get_from_x().value();
+    int fcol = move.get_from_y().value();
+    if (!in_bounds(row, col) || !in_bounds(frow, fcol)) {
         return false;
     }
-
-    if (board[row][col] != BLANK) {
+    //not blank,same symbol and diff in x + diff in y must be 1 or less(diag moves arent allowed)
+    if (board[row][col] != BLANK || abs(frow-row) + abs(fcol-col) > 1 || board[frow][fcol] != move.get_symbol()) {
         return false;
     }
 
     board[row][col] = move.get_symbol();
+    board[frow][fcol] = BLANK;
     n_moves++;
     return true;
 }
