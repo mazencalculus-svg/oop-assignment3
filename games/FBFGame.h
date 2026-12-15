@@ -29,3 +29,22 @@ public:
     std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
     std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
 };
+
+
+
+class FBFMinimaxPlayer : public bgf::Player<char> {
+private:
+    static constexpr int WIN_SCORE = 10000;
+    static constexpr int INF = 1000000;
+
+    int max_depth;
+    bgf::Player<char> opponent;   // dummy player, only used to ask the board "did the opponent win?"
+    std::mt19937 rng{ std::random_device{}() };
+
+    int minimax(bgf::Board<char>& simBoard, int depth, bool isMaximizing, int alpha, int beta) const;
+    int evaluate(const bgf::Board<char>& b) const;
+
+public:
+    FBFMinimaxPlayer(const std::string& name, char symbol, int depth = 6);
+    std::optional<bgf::Move<char>> choose_move() override;
+};
