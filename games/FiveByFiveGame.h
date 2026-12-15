@@ -1,5 +1,4 @@
 #pragma once
-
 #include "BoardGame_Framework.h"
 #include <array>
 #include <memory>
@@ -11,7 +10,6 @@ class FiveByFiveBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
 
-    // Counts all horizontal, vertical, and diagonal 3-in-a-row sequences
     int count_three_in_a_row(char symbol) const;
 
 public:
@@ -30,7 +28,6 @@ class FiveByFiveSmartAI : public bgf::Player<char> {
 private:
     char opponent_symbol() const;
 
-    // Evaluates board state using 3-in-a-row difference for depth-limited search
     int evaluate_board(const bgf::Board<char>& sim_board) const;
     int minimax(bgf::Board<char>& sim_board, int depth, int alpha, int beta, bool is_maximizing) const;
 
