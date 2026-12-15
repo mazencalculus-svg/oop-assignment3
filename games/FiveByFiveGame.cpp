@@ -186,7 +186,7 @@ optional<bgf::Move<char>> FiveByFiveSmartAI::choose_move() {
     vector<bgf::Move<char>> moves = sim_board->get_valid_moves(this->symbol);
     if (moves.empty()) return nullopt;
 
-    // Depth limit keeps response fast on a 5x5 grid
+    //pth limit keeps response fast on a 5x5 grid
     int max_depth = 3;
     int best_score = numeric_limits<int>::min();
     optional<bgf::Move<char>> best_move = moves[0];
