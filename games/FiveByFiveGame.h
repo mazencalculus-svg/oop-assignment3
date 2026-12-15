@@ -1,4 +1,5 @@
 #pragma once
+
 #include "BoardGame_Framework.h"
 #include <array>
 #include <memory>
@@ -10,10 +11,10 @@ class FiveByFiveBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
 
-    int count_three_in_a_row(char symbol) const;
-
 public:
     FiveByFiveBoard();
+
+    int count_three_in_a_row(char symbol) const;
 
     bool update_board(const bgf::Move<char>& move) override;
     bool undo_move(const bgf::Move<char>& move) override;
