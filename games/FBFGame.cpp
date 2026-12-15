@@ -70,30 +70,33 @@ FBFConsoleUI::FBFConsoleUI() : bgf::ConsoleUI<char>(3) {
 }
 
 array<shared_ptr<bgf::Player<char>>, 2> FBFConsoleUI::setup_players() {
-    array<shared_ptr<bgf::Player<char>>, 2> players;
-
-    string name1 = prompt_player_name("Player 1(X)");
-    bgf::PlayerType type1 = prompt_player_type("Player 1(X)");
-    if (type1 == bgf::PlayerType::HUMAN) {
-        
-        players[0] = make_shared<bgf::Player<char>>(name1, 'X', type1);
+    // player 1 is X
+    string p1name = prompt_player_name("Player 1 (X)");
+    bgf::PlayerType p1type = prompt_player_type("Player 1 (X)");
+    shared_ptr<bgf::Player<char>> p1;
+    if (p1type == bgf::PlayerType::RANDOM) {
+        p1 = make_shared<bgf::RandomPlayer<char>>(p1name, 'X');
+    } else if(p1type == bgf::PlayerType::HUMAN ) {
+        p1 = make_shared<bgf::Player<char>>(p1name, 'X', p1type);
     }
-    else {
-        if (type1 == bgf::PlayerType::AI) cout << "No smart ai player for this game defaulting to random instead" << endl;
-        players[0] = make_shared<bgf::RandomPlayer<char>>(name1, 'X');
-    }
-
-    string name2 = prompt_player_name("Player 2 (O)");
-    bgf::PlayerType type2 = prompt_player_type("Player 2 (O)");
-    if (type2 == bgf::PlayerType::HUMAN) {
-        players[1] = make_shared<bgf::Player<char>>(name2, 'O', type2);
-    } else {
-        if (type2 == bgf::PlayerType::AI) cout << "No smart ai player for this game defaulting to random instead" << endl;
-       
-        players[1] = make_shared<bgf::RandomPlayer<char>>(name2, 'O');
+    else{
+        p1 = make_shared<FBFMinimaxPlayer>(p1name, 'X');
     }
 
-    return players;
+    // player 2 is O
+    string p2name = prompt_player_name("Player 2 (O)");
+    bgf::PlayerType p2type = prompt_player_type("Player 2 (O)");
+    shared_ptr<bgf::Player<char>> p2;
+    if (p2type == bgf::PlayerType::RANDOM) {
+        p2 = make_shared<bgf::RandomPlayer<char>>(p2name, 'O');
+    } else if(p2type == bgf::PlayerType::HUMAN ) {
+        p2 = make_shared<bgf::Player<char>>(p2name, 'O', p2type);
+    }
+    else{
+        p2 = make_shared<FBFMinimaxPlayer>(p2name, 'O');
+    }
+
+    return {p1, p2};
 }
 
 optional<bgf::Move<char>> FBFConsoleUI::get_human_move(const bgf::Player<char>& player) {
