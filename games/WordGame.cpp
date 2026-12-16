@@ -29,8 +29,13 @@ void WordBoard::load_words(const string& filename) {
 }
 
 bool WordBoard::check_word(const string& s) const {
-    if (s.size() != 3 || s.find(BLANK) != string::npos) {
+    if (s.size() != 3) {
         return false;
+    }
+    for (int i = 0; i < 3; ++i) {
+        if (s[i] == BLANK) {
+            return false;
+        }
     }
     return words.count(s) > 0;
 }
