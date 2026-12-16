@@ -10,9 +10,6 @@ WordBoard::WordBoard(const string& filename) : bgf::Board<char>(3, 3, BLANK) {
 void WordBoard::load_words(const string& filename) {
     // read 3-letter words from file
     ifstream in(filename);
-    if (!in.is_open()) {
-        return; }
-
     string w;
     while (in >> w) {
         if (w.size() == 3) {
@@ -68,7 +65,7 @@ bool WordBoard::update_board(const bgf::Move<char>& move) {
     char ch = move.get_symbol();
 
     if (ch >= 'a' && ch <= 'z') {
-        ch = char(ch - 'a' + 'A'); }
+        ch = ch - 'a' + 'A' ; }
 
     // check cell and letter
     if (!in_bounds(r, c) || board[r][c] != BLANK) {
@@ -112,7 +109,7 @@ vector<bgf::Move<char>> WordBoard::get_valid_moves(char symbol) const {
     vector<bgf::Move<char>> res;
     char ch = symbol;
     if (ch >= 'a' && ch <= 'z') {
-        ch = char(ch - 'a' + 'A');
+        ch = ch - 'a' + 'A';
     }
 
     // empty cells
@@ -144,7 +141,7 @@ int WordSmartAI::minimax(bgf::Board<char>& b, int depth, bool is_max) const {
     vector<bgf::Move<char>> cells = b.get_valid_moves(this->symbol);
     if (is_max) {
         int best = -1000000;
-        for (int i = 0; i < (int)cells.size(); ++i) {
+        for (size_t i = 0; i < cells.size(); ++i) {
             for (char ch = 'A'; ch <= 'Z'; ++ch) {
                 bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
                 b.update_board(m);
@@ -157,7 +154,7 @@ int WordSmartAI::minimax(bgf::Board<char>& b, int depth, bool is_max) const {
     
     else {
         int best = 1000000;
-        for (int i = 0; i < (int)cells.size(); ++i) {
+        for (size_t i = 0; i < cells.size(); ++i) {
             for (char ch = 'A'; ch <= 'Z'; ++ch) {
                 bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
                 b.update_board(m);
@@ -187,7 +184,7 @@ optional<bgf::Move<char>> WordSmartAI::choose_move() {
     
 
     // win now if possible
-    for (int i = 0; i < (int)cells.size(); ++i) {
+    for (size_t i = 0; i < cells.size(); ++i) {
         for (char ch = 'A'; ch <= 'Z'; ++ch) {
             bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
             sim->update_board(m);
@@ -202,7 +199,7 @@ optional<bgf::Move<char>> WordSmartAI::choose_move() {
     bgf::Move<char> best_move(cells[0].get_x(), cells[0].get_y(), 'A');
 
     // try moves with depth 1
-    for (int i = 0; i < (int)cells.size(); ++i) {
+    for (size_t i = 0; i < cells.size(); ++i) {
         for (char ch = 'A'; ch <= 'Z'; ++ch) {
             bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
             sim->update_board(m);
@@ -257,7 +254,7 @@ optional<bgf::Move<char>> WordConsoleUI::get_human_move(const bgf::Player<char>&
         return nullopt;  }
     // make small letter capital
     if (letter >= 'a' && letter <= 'z') {
-        letter = char(letter - 'a' + 'A'); }
+        letter = letter - 'a' + 'A'; }
     
     if (letter < 'A' || letter > 'Z') {
         return nullopt; }
