@@ -32,3 +32,16 @@ public:
     std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
     std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
 };
+
+
+
+class FiveByFiveSmartAI : public bgf::Player<char> {
+private:
+    char other_sym() const;
+    int score_board(const bgf::Board<char>& b) const;
+    int minimax(bgf::Board<char>& b, int depth, bool is_max) const;
+
+public:
+    FiveByFiveSmartAI(std::string name, char symbol);
+    std::optional<bgf::Move<char>> choose_move() override;
+};
