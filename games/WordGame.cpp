@@ -9,7 +9,7 @@ WordBoard::WordBoard(const string& filename) : bgf::Board<char>(3, 3, BLANK) {
 }
 
 void WordBoard::load_words(const string& filename) {
-    // Load 3-letter words from dictionary file
+    // read 3-letter words from file
     ifstream in(filename);
     if (!in.is_open()) {
         return;
@@ -32,6 +32,7 @@ bool WordBoard::check_word(const string& s) const {
     if (s.size() != 3) {
         return false;
     }
+    // skip if there is an empty cell
     for (int i = 0; i < 3; ++i) {
         if (s[i] == BLANK) {
             return false;
@@ -41,7 +42,7 @@ bool WordBoard::check_word(const string& s) const {
 }
 
 bool WordBoard::has_word_line() const {
-    // Check rows and columns
+    // rows and cols
     for (int i = 0; i < 3; ++i) {
         string row_str = "";
         row_str += board[i][0];
@@ -58,7 +59,7 @@ bool WordBoard::has_word_line() const {
         }
     }
 
-    // Check main and secondary diagonals
+    // diagonals
     string d1 = "";
     d1 += board[0][0];
     d1 += board[1][1];
@@ -72,16 +73,16 @@ bool WordBoard::has_word_line() const {
     return check_word(d1) || check_word(d2);
 }
 
-
 bool WordBoard::update_board(const bgf::Move<char>& move) {
     int r = move.get_x();
     int c = move.get_y();
     char ch = move.get_symbol();
-// Convert lowercase letter to uppercase
+
     if (ch >= 'a' && ch <= 'z') {
         ch = char(ch - 'a' + 'A');
     }
-// Make sure cell is inside the grid and empty
+
+    // check cell and letter
     if (!in_bounds(r, c) || board[r][c] != BLANK) {
         return false;
     }
@@ -97,7 +98,8 @@ bool WordBoard::update_board(const bgf::Move<char>& move) {
 bool WordBoard::undo_move(const bgf::Move<char>& move) {
     int r = move.get_x();
     int c = move.get_y();
-// Clear the cell if it is valid and not already empty
+
+    // clear cell
     if (!in_bounds(r, c) || board[r][c] == BLANK) {
         return false;
     }
@@ -108,18 +110,16 @@ bool WordBoard::undo_move(const bgf::Move<char>& move) {
 }
 
 bool WordBoard::is_win(const bgf::Player<char>& player) const {
-  // Player wins if the last move formed a valid 3-letter word
-  
+    // win if a valid word is made
     return has_word_line();
 }
 
 bool WordBoard::is_draw(const bgf::Player<char>& player) const {
-   // Draw if all 9 cells are full without forming a valid word
+    // board is full and no word
     return n_moves == 9 && !is_win(player);
 }
 
 unique_ptr<bgf::Board<char>> WordBoard::clone() const {
-// Return a copy of the board for AI simulation
     return make_unique<WordBoard>(*this);
 }
 
@@ -129,7 +129,8 @@ vector<bgf::Move<char>> WordBoard::get_valid_moves(char symbol) const {
     if (ch >= 'a' && ch <= 'z') {
         ch = char(ch - 'a' + 'A');
     }
-// Collect all empty cells on the 3x3 grid
+
+    // empty cells
     for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < columns; ++c) {
             if (board[r][c] == BLANK) {
@@ -139,10 +140,7 @@ vector<bgf::Move<char>> WordBoard::get_valid_moves(char symbol) const {
     }
     return res;
 }
-
-
-// Smart AI
-
+// smart ai
 WordSmartAI::WordSmartAI(string name, char symbol)
     : bgf::Player<char>(move(name),
       (symbol >= 'a' && symbol <= 'z') ? char(symbol - 'a' + 'A') : symbol,
@@ -154,7 +152,8 @@ int WordSmartAI::minimax(bgf::Board<char>& b, int depth, bool is_max) const {
     if (!wb) {
         return 0;
     }
-// Base cases: winning line formed, board full, or depth limit reached
+
+    // stop if game ended or depth is 0
     if (wb->has_word_line()) {
         return is_max ? (-10 - depth) : (10 + depth);
     }
@@ -200,7 +199,7 @@ optional<bgf::Move<char>> WordSmartAI::choose_move() {
     if (!ptr) {
         return nullopt;
     }
-// Simulate moves on a cloned board
+
     unique_ptr<bgf::Board<char>> sim = ptr->clone();
     WordBoard* wb = dynamic_cast<WordBoard*>(sim.get());
     if (!sim || !wb) {
@@ -212,7 +211,7 @@ optional<bgf::Move<char>> WordSmartAI::choose_move() {
         return nullopt;
     }
 
-    // Take an immediate winning move if available
+    // win now if possible
     for (int i = 0; i < (int)cells.size(); ++i) {
         for (char ch = 'A'; ch <= 'Z'; ++ch) {
             bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
@@ -227,7 +226,8 @@ optional<bgf::Move<char>> WordSmartAI::choose_move() {
 
     int best_val = -1000000;
     bgf::Move<char> best_move(cells[0].get_x(), cells[0].get_y(), 'A');
-// Evaluate remaining moves using shallow minimax
+
+    // try moves with depth 1
     for (int i = 0; i < (int)cells.size(); ++i) {
         for (char ch = 'A'; ch <= 'Z'; ++ch) {
             bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
@@ -244,52 +244,61 @@ optional<bgf::Move<char>> WordSmartAI::choose_move() {
     return best_move;
 }
 
-
-
-// Console UI
-
 WordConsoleUI::WordConsoleUI() : bgf::ConsoleUI<char>(3) {
 }
 
 array<shared_ptr<bgf::Player<char>>, 2> WordConsoleUI::setup_players() {
-    auto create_player = [this](const string& label, char def_sym) -> shared_ptr<bgf::Player<char>> {
-        string name = prompt_player_name(label);
-        bgf::PlayerType type = prompt_player_type(label);
+    // player 1
+    string p1name = prompt_player_name("Player 1");
+    bgf::PlayerType p1type = prompt_player_type("Player 1");
+    shared_ptr<bgf::Player<char>> p1;
+    if (p1type == bgf::PlayerType::RANDOM) {
+        p1 = make_shared<bgf::RandomPlayer<char>>(p1name, 'A');
+    }
+    else if (p1type == bgf::PlayerType::HUMAN) {
+        p1 = make_shared<bgf::Player<char>>(p1name, 'A', p1type);
+    }
+    else {
+        p1 = make_shared<WordSmartAI>(p1name, 'A');
+    }
 
-        if (type == bgf::PlayerType::RANDOM) {
-            return make_shared<bgf::RandomPlayer<char>>(name, def_sym);
-        }
-        if (type == bgf::PlayerType::AI) {
-            return make_shared<WordSmartAI>(name, def_sym);
-        }
-        return make_shared<bgf::Player<char>>(name, def_sym, bgf::PlayerType::HUMAN);
-    };
+    // player 2
+    string p2name = prompt_player_name("Player 2");
+    bgf::PlayerType p2type = prompt_player_type("Player 2");
+    shared_ptr<bgf::Player<char>> p2;
+    if (p2type == bgf::PlayerType::RANDOM) {
+        p2 = make_shared<bgf::RandomPlayer<char>>(p2name, 'B');
+    }
+    else if (p2type == bgf::PlayerType::HUMAN) {
+        p2 = make_shared<bgf::Player<char>>(p2name, 'B', p2type);
+    }
+    else {
+        p2 = make_shared<WordSmartAI>(p2name, 'B');
+    }
 
-    return {
-        create_player("Player 1", 'A'),
-        create_player("Player 2", 'B')
-    };
+    return { p1, p2 };
 }
 
 optional<bgf::Move<char>> WordConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int r, c;
     char letter;
     cout << "\n" << player.get_name() << ", enter row (0-2), col (0-2), and letter (A-Z): ";
-
-    // Clear invalid input and discard the rest of the line
-    while (!(cin >> r >> c >> letter) || r < 0 || r > 2 || c < 0 || c > 2) {
+    cin >> r >> c >> letter;
+    // wrong input
+    if (cin.fail()) {
         cin.clear();
-        string skip_line;
-        getline(cin, skip_line);
-        cout << "Invalid input. Enter row (0-2), col (0-2), and a letter (A-Z): ";
+        cin.ignore(1000, '\n');
+        return nullopt;
     }
-
+    if (r < 0 || r > 2 || c < 0 || c > 2) {
+        return nullopt;
+    }
+    // make small letter capital
     if (letter >= 'a' && letter <= 'z') {
         letter = char(letter - 'a' + 'A');
     }
     if (letter < 'A' || letter > 'Z') {
         return nullopt;
     }
-
     return bgf::Move<char>(r, c, letter);
 }
