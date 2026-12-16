@@ -105,11 +105,11 @@ bool WordBoard::undo_move(const bgf::Move<char>& move) {
     board[r][c] = BLANK;
     --n_moves;
     return true;
-
+}
 
 bool WordBoard::is_win(const bgf::Player<char>& player) const {
   // Player wins if the last move formed a valid 3-letter word
-    (void)player;
+  
     return has_word_line();
 }
 
