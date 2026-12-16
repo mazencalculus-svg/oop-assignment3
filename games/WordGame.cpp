@@ -72,11 +72,11 @@ bool WordBoard::update_board(const bgf::Move<char>& move) {
     int r = move.get_x();
     int c = move.get_y();
     char ch = move.get_symbol();
-
+// Convert lowercase letter to uppercase
     if (ch >= 'a' && ch <= 'z') {
         ch = char(ch - 'a' + 'A');
     }
-
+// Make sure cell is inside the grid and empty
     if (!in_bounds(r, c) || board[r][c] != BLANK) {
         return false;
     }
@@ -92,7 +92,7 @@ bool WordBoard::update_board(const bgf::Move<char>& move) {
 bool WordBoard::undo_move(const bgf::Move<char>& move) {
     int r = move.get_x();
     int c = move.get_y();
-
+// Clear the cell if it is valid and not already empty
     if (!in_bounds(r, c) || board[r][c] == BLANK) {
         return false;
     }
@@ -100,3 +100,37 @@ bool WordBoard::undo_move(const bgf::Move<char>& move) {
     board[r][c] = BLANK;
     --n_moves;
     return true;
+
+
+bool WordBoard::is_win(const bgf::Player<char>& player) const {
+  // Player wins if the last move formed a valid 3-letter word
+    (void)player;
+    return has_word_line();
+}
+
+bool WordBoard::is_draw(const bgf::Player<char>& player) const {
+   // Draw if all 9 cells are full without forming a valid word
+    return n_moves == 9 && !is_win(player);
+}
+
+unique_ptr<bgf::Board<char>> WordBoard::clone() const {
+// Return a copy of the board for AI simulation
+    return make_unique<WordBoard>(*this);
+}
+
+vector<bgf::Move<char>> WordBoard::get_valid_moves(char symbol) const {
+    vector<bgf::Move<char>> res;
+    char ch = symbol;
+    if (ch >= 'a' && ch <= 'z') {
+        ch = char(ch - 'a' + 'A');
+    }
+// Collect all empty cells on the 3x3 grid
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < columns; ++c) {
+            if (board[r][c] == BLANK) {
+                res.push_back(bgf::Move<char>(r, c, ch));
+            }
+        }
+    }
+    return res;
+}
