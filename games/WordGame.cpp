@@ -238,3 +238,53 @@ optional<bgf::Move<char>> WordSmartAI::choose_move() {
 
     return best_move;
 }
+
+
+
+// Console UI
+
+WordConsoleUI::WordConsoleUI() : bgf::ConsoleUI<char>(3) {
+}
+
+array<shared_ptr<bgf::Player<char>>, 2> WordConsoleUI::setup_players() {
+    auto create_player = [this](const string& label, char def_sym) -> shared_ptr<bgf::Player<char>> {
+        string name = prompt_player_name(label);
+        bgf::PlayerType type = prompt_player_type(label);
+
+        if (type == bgf::PlayerType::RANDOM) {
+            return make_shared<bgf::RandomPlayer<char>>(name, def_sym);
+        }
+        if (type == bgf::PlayerType::AI) {
+            return make_shared<WordSmartAI>(name, def_sym);
+        }
+        return make_shared<bgf::Player<char>>(name, def_sym, bgf::PlayerType::HUMAN);
+    };
+
+    return {
+        create_player("Player 1", 'A'),
+        create_player("Player 2", 'B')
+    };
+}
+
+optional<bgf::Move<char>> WordConsoleUI::get_human_move(const bgf::Player<char>& player) {
+    int r, c;
+    char letter;
+    cout << "\n" << player.get_name() << ", enter row (0-2), col (0-2), and letter (A-Z): ";
+
+    // Clear invalid input and discard the rest of the line
+    while (!(cin >> r >> c >> letter) || r < 0 || r > 2 || c < 0 || c > 2) {
+        cin.clear();
+        string skip_line;
+        getline(cin, skip_line);
+        cout << "Invalid input. Enter row (0-2), col (0-2), and a letter (A-Z): ";
+    }
+
+    if (letter >= 'a' && letter <= 'z') {
+        letter = char(letter - 'a' + 'A');
+    }
+    if (letter < 'A' || letter > 'Z') {
+        return nullopt;
+    }
+
+    return bgf::Move<char>(r, c, letter);
+}
