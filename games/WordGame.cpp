@@ -66,3 +66,37 @@ bool WordBoard::has_word_line() const {
 
     return check_word(d1) || check_word(d2);
 }
+
+
+bool WordBoard::update_board(const bgf::Move<char>& move) {
+    int r = move.get_x();
+    int c = move.get_y();
+    char ch = move.get_symbol();
+
+    if (ch >= 'a' && ch <= 'z') {
+        ch = char(ch - 'a' + 'A');
+    }
+
+    if (!in_bounds(r, c) || board[r][c] != BLANK) {
+        return false;
+    }
+    if (ch < 'A' || ch > 'Z') {
+        return false;
+    }
+
+    board[r][c] = ch;
+    ++n_moves;
+    return true;
+}
+
+bool WordBoard::undo_move(const bgf::Move<char>& move) {
+    int r = move.get_x();
+    int c = move.get_y();
+
+    if (!in_bounds(r, c) || board[r][c] == BLANK) {
+        return false;
+    }
+
+    board[r][c] = BLANK;
+    --n_moves;
+    return true;
