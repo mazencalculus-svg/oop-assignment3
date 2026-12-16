@@ -65,3 +65,15 @@ int FiveByFiveBoard::count_lines(char sym) const {
 
     return total;
 }
+
+
+bool FiveByFiveBoard::is_win(const bgf::Player<char>& player) const {
+    // Winner is decided after 24 moves
+    if (n_moves < 24) {
+        return false;
+    }
+
+    char me = player.get_symbol();
+    char opp = (me == 'X') ? 'O' : 'X';
+    return count_lines(me) > count_lines(opp);
+}
