@@ -77,3 +77,31 @@ bool FiveByFiveBoard::is_win(const bgf::Player<char>& player) const {
     char opp = (me == 'X') ? 'O' : 'X';
     return count_lines(me) > count_lines(opp);
 }
+
+
+bool FiveByFiveBoard::is_draw(const bgf::Player<char>& player) const {
+    if (n_moves < 24) {
+        return false;
+    }
+
+    char me = player.get_symbol();
+    char opp = (me == 'X') ? 'O' : 'X';
+    return count_lines(me) == count_lines(opp);
+}
+
+unique_ptr<bgf::Board<char>> FiveByFiveBoard::clone() const {
+    return make_unique<FiveByFiveBoard>(*this);
+}
+
+vector<bgf::Move<char>> FiveByFiveBoard::get_valid_moves(char symbol) const {
+    vector<bgf::Move<char>> moves;
+
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < columns; ++c) {
+            if (board[r][c] == BLANK) {
+                moves.push_back(bgf::Move<char>(r, c, symbol));
+            }
+        }
+    }
+    return moves;
+}
