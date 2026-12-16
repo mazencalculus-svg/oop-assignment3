@@ -105,3 +105,94 @@ vector<bgf::Move<char>> FiveByFiveBoard::get_valid_moves(char symbol) const {
     }
     return moves;
 }
+
+
+/* Smart AI */
+
+FiveByFiveSmartAI::FiveByFiveSmartAI(string name, char symbol)
+    : bgf::Player<char>(move(name), symbol, bgf::PlayerType::AI) {
+}
+
+char FiveByFiveSmartAI::other_sym() const {
+    return (this->symbol == 'X') ? 'O' : 'X';
+}
+
+int FiveByFiveSmartAI::score_board(const bgf::Board<char>& b) const {
+    const FiveByFiveBoard* fbf = dynamic_cast<const FiveByFiveBoard*>(&b);
+    if (!fbf) {
+        return 0;
+    }
+// Compare 3-in-a-row counts for both players
+    int my_cnt = fbf->count_lines(this->symbol);
+    int opp_cnt = fbf->count_lines(other_sym());
+    return my_cnt - opp_cnt;
+}
+
+int FiveByFiveSmartAI::minimax(bgf::Board<char>& b, int depth, bool is_max) const {
+    if (depth == 0 || b.get_n_moves() >= 24) {
+        return score_board(b);
+    }
+
+    vector<bgf::Move<char>> moves = b.get_valid_moves(is_max ? this->symbol : other_sym());
+    if (moves.empty()) {
+        return score_board(b);
+    }
+
+    if (is_max) {
+        int best = -1000000;
+        for (int i = 0; i < (int)moves.size(); ++i) {
+            b.update_board(moves[i]);
+            int val = minimax(b, depth - 1, false);
+            b.undo_move(moves[i]);
+            if (val > best) {
+                best = val;
+            }
+        }
+        return best;
+    }
+    else {
+        int best = 1000000;
+        for (int i = 0; i < (int)moves.size(); ++i) {
+            b.update_board(moves[i]);
+            int val = minimax(b, depth - 1, true);
+            b.undo_move(moves[i]);
+            if (val < best) {
+                best = val;
+            }
+        }
+        return best;
+    }
+}
+
+optional<bgf::Move<char>> FiveByFiveSmartAI::choose_move() {
+    const bgf::Board<char>* ptr = this->get_board_ptr();
+    if (!ptr) {
+        return nullopt;
+    }
+// Work on a copy so the real board is untouched
+    unique_ptr<bgf::Board<char>> sim = ptr->clone();
+    if (!sim) {
+        return nullopt;
+    }
+
+    vector<bgf::Move<char>> moves = sim->get_valid_moves(this->symbol);
+    if (moves.empty()) {
+        return nullopt;
+    }
+
+    int best_val = -1000000;
+    bgf::Move<char> best_move = moves[0];
+
+    // Depth 2 to keep moves fast
+    for (int i = 0; i < (int)moves.size(); ++i) {
+        sim->update_board(moves[i]);
+        int val = minimax(*sim, 2, false);
+        sim->undo_move(moves[i]);
+        if (val > best_val) {
+            best_val = val;
+            best_move = moves[i];
+        }
+    }
+
+    return best_move;
+}
