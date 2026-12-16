@@ -134,3 +134,107 @@ vector<bgf::Move<char>> WordBoard::get_valid_moves(char symbol) const {
     }
     return res;
 }
+
+
+// Smart AI
+
+WordSmartAI::WordSmartAI(string name, char symbol)
+    : bgf::Player<char>(move(name),
+      (symbol >= 'a' && symbol <= 'z') ? char(symbol - 'a' + 'A') : symbol,
+      bgf::PlayerType::AI) {
+}
+
+int WordSmartAI::minimax(bgf::Board<char>& b, int depth, bool is_max) const {
+    WordBoard* wb = dynamic_cast<WordBoard*>(&b);
+    if (!wb) {
+        return 0;
+    }
+// Base cases: winning line formed, board full, or depth limit reached
+    if (wb->has_word_line()) {
+        return is_max ? (-10 - depth) : (10 + depth);
+    }
+    if (b.get_n_moves() == 9 || depth == 0) {
+        return 0;
+    }
+
+    vector<bgf::Move<char>> cells = b.get_valid_moves(this->symbol);
+    if (is_max) {
+        int best = -1000000;
+        for (int i = 0; i < (int)cells.size(); ++i) {
+            for (char ch = 'A'; ch <= 'Z'; ++ch) {
+                bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
+                b.update_board(m);
+                int val = minimax(b, depth - 1, false);
+                b.undo_move(m);
+                if (val > best) {
+                    best = val;
+                }
+            }
+        }
+        return best;
+    }
+    else {
+        int best = 1000000;
+        for (int i = 0; i < (int)cells.size(); ++i) {
+            for (char ch = 'A'; ch <= 'Z'; ++ch) {
+                bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
+                b.update_board(m);
+                int val = minimax(b, depth - 1, true);
+                b.undo_move(m);
+                if (val < best) {
+                    best = val;
+                }
+            }
+        }
+        return best;
+    }
+}
+
+optional<bgf::Move<char>> WordSmartAI::choose_move() {
+    const bgf::Board<char>* ptr = this->get_board_ptr();
+    if (!ptr) {
+        return nullopt;
+    }
+// Simulate moves on a cloned board
+    unique_ptr<bgf::Board<char>> sim = ptr->clone();
+    WordBoard* wb = dynamic_cast<WordBoard*>(sim.get());
+    if (!sim || !wb) {
+        return nullopt;
+    }
+
+    vector<bgf::Move<char>> cells = sim->get_valid_moves(this->symbol);
+    if (cells.empty()) {
+        return nullopt;
+    }
+
+    // Take an immediate winning move if available
+    for (int i = 0; i < (int)cells.size(); ++i) {
+        for (char ch = 'A'; ch <= 'Z'; ++ch) {
+            bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
+            sim->update_board(m);
+            bool win_now = wb->has_word_line();
+            sim->undo_move(m);
+            if (win_now) {
+                return m;
+            }
+        }
+    }
+
+    int best_val = -1000000;
+    bgf::Move<char> best_move(cells[0].get_x(), cells[0].get_y(), 'A');
+// Evaluate remaining moves using shallow minimax
+    for (int i = 0; i < (int)cells.size(); ++i) {
+        for (char ch = 'A'; ch <= 'Z'; ++ch) {
+            bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
+            sim->update_board(m);
+            int val = minimax(*sim, 1, false);
+            sim->undo_move(m);
+            if (val > best_val) {
+                best_val = val;
+                best_move = m;
+            }
+        }
+    }
+
+    return best_move;
+}
