@@ -196,3 +196,45 @@ optional<bgf::Move<char>> FiveByFiveSmartAI::choose_move() {
 
     return best_move;
 }
+// Console UI
+
+FiveByFiveConsoleUI::FiveByFiveConsoleUI() : bgf::ConsoleUI<char>(3) {
+}
+
+array<shared_ptr<bgf::Player<char>>, 2> FiveByFiveConsoleUI::setup_players() {
+    // Create player object based on chosen type
+    auto create_player = [this](const string& label, char sym) -> shared_ptr<bgf::Player<char>> {
+        string name = prompt_player_name(label);
+        bgf::PlayerType type = prompt_player_type(label);
+
+        if (type == bgf::PlayerType::RANDOM) {
+            return make_shared<bgf::RandomPlayer<char>>(name, sym);
+        }
+        if (type == bgf::PlayerType::AI) {
+            return make_shared<FiveByFiveSmartAI>(name, sym);
+        }
+        return make_shared<bgf::Player<char>>(name, sym, bgf::PlayerType::HUMAN);
+    };
+
+    return {
+        create_player("Player 1 (X)", 'X'),
+        create_player("Player 2 (O)", 'O')
+    };
+}
+
+optional<bgf::Move<char>> FiveByFiveConsoleUI::get_human_move(const bgf::Player<char>& player) {
+    int r, c;
+    cout << "\n" << player.get_name() << " (" << player.get_symbol()
+         << "), enter row and col (0-4): ";
+
+    // Clear bad or out-of-range input
+    while (!(cin >> r >> c) || r < 0 || r > 4 || c < 0 || c > 4) {
+        cin.clear();
+        string skip_line;
+        getline(cin, skip_line);
+        cout << "Invalid input. Enter two numbers between 0 and 4: ";
+    }
+
+    // Return valid move coordinates
+    return bgf::Move<char>(r, c, player.get_symbol());
+}
