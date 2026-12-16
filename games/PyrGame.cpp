@@ -47,7 +47,7 @@ bool PyrBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
     //valides it is in range in in pyramide shape only(y is between 2-x and x+2)
-    if (!in_bounds(x, y) || y<2-x || y>x+2 || board[x][y] != BLANK) return false;
+    if (!in_bounds(x, y) || board[x][y] != BLANK) return false;
 
     board[x][y] = move.get_symbol();
    
@@ -55,8 +55,8 @@ bool PyrBoard::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
-std::vector<bgf::Move<char>> PyrBoard::get_valid_moves(char symbol) const {
-    std::vector<bgf::Move<char>> moves;
+vector<bgf::Move<char>> PyrBoard::get_valid_moves(char symbol) const {
+    vector<bgf::Move<char>> moves;
 
     for (int i = 0; i < rows; ++i)
         for (int j = 2-i; j <= 2+i; ++j) //loop over pyramide shape only
@@ -117,7 +117,7 @@ bool PyrBoard::undo_move(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
 
-    if (!in_bounds(x, y) || board[x][y] == BLANK) {
+    if (!in_bounds(x, y)  || board[x][y]!= move.get_symbol()) {
         return false;
     }
 
@@ -126,8 +126,8 @@ bool PyrBoard::undo_move(const bgf::Move<char>& move) {
     return true;
 }
 
-std::unique_ptr<bgf::Board<char>> PyrBoard::clone() const {
-    return std::make_unique<PyrBoard>(*this);
+unique_ptr<bgf::Board<char>> PyrBoard::clone() const {
+    return make_unique<PyrBoard>(*this);
 }
 
 
@@ -138,7 +138,7 @@ std::unique_ptr<bgf::Board<char>> PyrBoard::clone() const {
 
 //smartai
 
-PyrMinimaxPlayer::PyrMinimaxPlayer(const std::string& name, char symbol)
+PyrMinimaxPlayer::PyrMinimaxPlayer(const string& name, char symbol)
     : bgf::Player<char>(name, symbol, bgf::PlayerType::AI) {}
 
 int PyrMinimaxPlayer::minimax(bgf::Board<char>& simBoard, int depth, bool isMaximizing, int alpha, int beta) const {
@@ -160,8 +160,8 @@ int PyrMinimaxPlayer::minimax(bgf::Board<char>& simBoard, int depth, bool isMaxi
             int score = minimax(simBoard, depth + 1, false, alpha, beta);
             simBoard.undo_move(move);
 
-            bestScore = std::max(bestScore, score);
-            alpha = std::max(alpha, bestScore);
+            bestScore = max(bestScore, score);
+            alpha = max(alpha, bestScore);
             if (beta <= alpha) break; // Beta cutoff
         }
         return bestScore;
@@ -172,17 +172,17 @@ int PyrMinimaxPlayer::minimax(bgf::Board<char>& simBoard, int depth, bool isMaxi
             int score = minimax(simBoard, depth + 1, true, alpha, beta);
             simBoard.undo_move(move);
 
-            bestScore = std::min(bestScore, score);
-            beta = std::min(beta, bestScore);
+            bestScore = min(bestScore, score);
+            beta = min(beta, bestScore);
             if (beta <= alpha) break; // Alpha cutoff
         }
         return bestScore;
     }
 }
 
-std::optional<bgf::Move<char>> PyrMinimaxPlayer::choose_move() {
+optional<bgf::Move<char>> PyrMinimaxPlayer::choose_move() {
     auto validMoves = boardPtr->get_valid_moves(get_symbol());
-    if (validMoves.empty()) return std::nullopt;
+    if (validMoves.empty()) return nullopt;
 
     // Clone the live board so AI simulation never touches real game state
     auto simBoard = boardPtr->clone();
