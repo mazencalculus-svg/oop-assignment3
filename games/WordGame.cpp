@@ -5,6 +5,7 @@
 
 using namespace std;
 constexpr int SIZE = 3;
+constexpr int LETTERS = 26;
 
 WordBoard::WordBoard(const string& filename) : bgf::Board<char>(SIZE, SIZE, BLANK) {
     load_words(filename); }
@@ -97,16 +98,13 @@ unique_ptr<bgf::Board<char>> WordBoard::clone() const {
 
 vector<bgf::Move<char>> WordBoard::get_valid_moves(char symbol) const {
     vector<bgf::Move<char>> res;
-    char ch = symbol;
-    if (ch >= 'a' && ch <= 'z') {
-        ch = ch - 'a' + 'A';
-    }
 
-    // empty cells
+    // every letter in every empty cell
     for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < columns; ++c) {
             if (board[r][c] == BLANK) {
-                res.push_back(bgf::Move<char>(r, c, ch)); }
+                for (char ch = 'A'; ch <= 'Z'; ++ch) {
+                    res.push_back(bgf::Move<char>(r, c, ch)); } }
         }
     }
     return res; }
@@ -130,7 +128,7 @@ int WordSmartAI::minimax(bgf::Board<char>& b, int depth, bool is_max, int alpha,
 
     vector<bgf::Move<char>> cells = b.get_valid_moves(this->symbol);
     int best = is_max ? -1000000 : 1000000;
-    for (size_t i = 0; i < cells.size(); ++i) {
+    for (size_t i = 0; i < cells.size(); i += LETTERS) {
         for (char ch = 'A'; ch <= 'Z'; ++ch) {
             bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
             b.update_board(m);
@@ -167,7 +165,7 @@ optional<bgf::Move<char>> WordSmartAI::choose_move() {
     
 
     // win now if possible
-    for (size_t i = 0; i < cells.size(); ++i) {
+    for (size_t i = 0; i < cells.size(); i += LETTERS) {
         for (char ch = 'A'; ch <= 'Z'; ++ch) {
             bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
             sim->update_board(m);
@@ -182,7 +180,7 @@ optional<bgf::Move<char>> WordSmartAI::choose_move() {
     vector<bgf::Move<char>> best_moves;
 
     // try moves with depth 1
-    for (size_t i = 0; i < cells.size(); ++i) {
+    for (size_t i = 0; i < cells.size(); i += LETTERS) {
         for (char ch = 'A'; ch <= 'Z'; ++ch) {
             bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
             sim->update_board(m);
