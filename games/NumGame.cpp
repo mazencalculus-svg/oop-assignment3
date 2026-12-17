@@ -4,16 +4,20 @@ using namespace std;
  NumBoard::NumBoard() : bgf::Board<int>(3,3,NumBoard::BLANK),used(9,false){}
 
  bool NumBoard::update_board(const bgf::Move<int>& move){
-        //valdition before updating
-        if( n_moves % 2 == move.get_symbol() % 2 || !in_bounds(move.get_x(),move.get_y()) || board[move.get_x()][move.get_y()] != BLANK || move.get_symbol() >9 || move.get_symbol()<1 || used[move.get_symbol()-1]) return false;
+        //valdition of ranges for x,y,and number before updating
+        if(!in_bounds(move.get_x(),move.get_y()) || move.get_symbol() >9 || move.get_symbol()<1) return false;
+        //validtion that players turn matches its symbol
+        if ( n_moves % 2 == move.get_symbol() % 2 ) return false;
+            //validtion that symbol can be placed
+         if(board[move.get_x()][move.get_y()] != BLANK || used[move.get_symbol()-1]) return false;
         board[move.get_x()][move.get_y()] = move.get_symbol();
         used[move.get_symbol()-1] = true;
         ++n_moves;
         return true;
     }
 
-std::vector<bgf::Move<int>> NumBoard::get_valid_moves(int symbol) const {
-    std::vector<bgf::Move<int>> moves;
+vector<bgf::Move<int>> NumBoard::get_valid_moves(int symbol) const {
+    vector<bgf::Move<int>> moves;
     
    
 
@@ -78,8 +82,8 @@ NumConsoleUI::NumConsoleUI() : bgf::ConsoleUI<int>(3) {
 array<shared_ptr<bgf::Player<int>>, 2> NumConsoleUI::setup_players() {
     array<shared_ptr<bgf::Player<int>>, 2> players;
 
-    string name1 = prompt_player_name("Player 1(odd only)");
-    bgf::PlayerType type1 = prompt_player_type("Player 1(odd only)");
+    string name1 = prompt_player_name("Player 1 (odd only)");
+    bgf::PlayerType type1 = prompt_player_type("Player 1 (odd only)");
     if (type1 == bgf::PlayerType::HUMAN) {
         
         players[0] = make_shared<bgf::Player<int>>(name1, 1, type1);
