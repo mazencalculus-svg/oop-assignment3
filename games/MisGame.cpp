@@ -3,7 +3,7 @@
 
 using namespace std;
 
-MisBoard::MisBoard() : bgf::Board<char>(3, 3, BLANK) {}
+MisBoard::MisBoard() : bgf::Board<char>(SIZE, SIZE, BLANK) {}
 
 bool MisBoard::update_board(const bgf::Move<char>& move) {
     int row = move.get_x();
@@ -25,23 +25,17 @@ bool MisBoard::update_board(const bgf::Move<char>& move) {
 
 // true if this symbol has 3 in a row anywhere on the board
 bool MisBoard::has_three(char symbol) const {
-    for (int i = 0; i < 3; i++) {
-        if (board[i][0] == symbol && board[i][1] == symbol && board[i][2] == symbol) {
-            return true;
-        }
-        if (board[0][i] == symbol && board[1][i] == symbol && board[2][i] == symbol) {
+        auto has_line = [this, symbol](int r1, int c1, int r2, int c2, int r3, int c3) {
+        return board[r1][c1] == symbol && board[r2][c2] == symbol && board[r3][c3] == symbol;
+    };
+
+    for (int i = 0; i < SIZE; i++) {
+        if (has_line(i, 0, i, 1, i, 2) || has_line(0, i, 1, i, 2, i)) {
             return true;
         }
     }
 
-    if (board[0][0] == symbol && board[1][1] == symbol && board[2][2] == symbol) {
-        return true;
-    }
-    if (board[0][2] == symbol && board[1][1] == symbol && board[2][0] == symbol) {
-        return true;
-    }
-
-    return false;
+    return has_line(0, 0, 1, 1, 2, 2) || has_line(0, 2, 1, 1, 2, 0);
 }
 
 // making 3 in a row is a loss
@@ -55,17 +49,14 @@ bool MisBoard::is_lose(const bgf::Player<char>& player) const {
 
 // draw when the board is full and nobody made a line
 bool MisBoard::is_draw(const bgf::Player<char>& player) const {
-    if (n_moves == 9 && !has_three(player.get_symbol())) {
-        return true;
-    }
-    return false;
+    return n_moves == CELL_COUNT && !has_three(player.get_symbol());
 }
 
 vector<bgf::Move<char>> MisBoard::get_valid_moves(char symbol) const {
     vector<bgf::Move<char>> moves;
 
-    for (int r = 0; r < 3; r++) {
-        for (int c = 0; c < 3; c++) {
+    for (int r = 0; r < SIZE; r++) {
+        for (int c = 0; c < SIZE; c++) {
             if (board[r][c] == BLANK) {
                 moves.push_back(bgf::Move<char>(r, c, symbol));
             }
@@ -105,15 +96,19 @@ array<shared_ptr<bgf::Player<char>>, 2> MisConsoleUI::setup_players() {
 optional<bgf::Move<char>> MisConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int row, col;
 
-    cout << player.get_name() << " (" << player.get_symbol() << ") enter row and column: ";
+    cout << player.get_name() << " (" << player.get_symbol() << ") enter row and column (0 to 2): ";
     cin >> row >> col;
 
     // user typed something that isn't a number
     if (cin.fail()) {
+        if (cin.eof()) {
+            return nullopt;
+        }
         cin.clear();
-        cin.ignore(1000, '\n');
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         return nullopt;
     }
 
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     return bgf::Move<char>(row, col, player.get_symbol());
 }
