@@ -26,10 +26,10 @@ void WordBoard::load_words(const string& filename) {
         throw runtime_error("empty dictionary"); } }
 
 bool WordBoard::check_word(const string& s) const {
-    if (s.size() != 3) {
+    if (s.size() != SIZE) {
         return false; }
     // skip if there is an empty cell
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < SIZE; ++i) {
         if (s[i] == BLANK) {
             return false;
         
