@@ -4,11 +4,11 @@
 
 using namespace std;
 
-DiaBoard::DiaBoard() : bgf::Board<char>(7, 7, BLANK) {
+DiaBoard::DiaBoard() : bgf::Board<char>(SIZE, SIZE, BLANK) {
     // cells too far from the center are not part of the diamond
-    for (int r = 0; r < 7; r++) {
-        for (int c = 0; c < 7; c++) {
-            if (abs(r - 3) + abs(c - 3) > 3) {
+    for (int r = 0; r < SIZE; r++) {
+        for (int c = 0; c < SIZE; c++) {
+            if (abs(r - CENTER) + abs(c - CENTER) > RADIUS) {
                 board[r][c] = OUTSIDE;
             }
         }
@@ -35,15 +35,16 @@ bool DiaBoard::update_board(const bgf::Move<char>& move) {
 
 // looks for 'length' marks in a row going in the direction (dr, dc)
 bool DiaBoard::has_line(char symbol, int length, int dr, int dc) const {
-    for (int r = 0; r < 7; r++) {
-        for (int c = 0; c < 7; c++) {
+    for (int r = 0; r < SIZE; r++) {
+        for (int c = 0; c < SIZE; c++) {
             int count = 0;
             for (int k = 0; k < length; k++) {
                 int nr = r + dr * k;
                 int nc = c + dc * k;
-                if (in_bounds(nr, nc) && board[nr][nc] == symbol) {
-                    count++;
+                if (!in_bounds(nr, nc) || board[nr][nc] != symbol) {
+                    break;
                 }
+                count++;
             }
             if (count == length) {
                 return true;
@@ -57,14 +58,13 @@ bool DiaBoard::is_win(const bgf::Player<char>& player) const {
     char symbol = player.get_symbol();
 
     // horizontal, vertical, diagonal, other diagonal
-    int dr[4] = {0, 1, 1, 1};
-    int dc[4] = {1, 0, 1, -1};
+    const array<pair<int, int>, 4> directions = {{{0, 1}, {1, 0}, {1, 1}, {1, -1}}};
 
     // need a line of 4 and a line of 3 in different directions
-    for (int a = 0; a < 4; a++) {
-        if (has_line(symbol, 4, dr[a], dc[a])) {
-            for (int b = 0; b < 4; b++) {
-                if (b != a && has_line(symbol, 3, dr[b], dc[b])) {
+    for (size_t a = 0; a < directions.size(); a++) {
+        if (has_line(symbol, 4, directions[a].first, directions[a].second)) {
+            for (size_t b = 0; b < directions.size(); b++) {
+                if (b != a && has_line(symbol, 3, directions[b].first, directions[b].second)) {
                     return true;
                 }
             }
@@ -76,17 +76,14 @@ bool DiaBoard::is_win(const bgf::Player<char>& player) const {
 
 // the diamond has 25 cells
 bool DiaBoard::is_draw(const bgf::Player<char>& player) const {
-    if (n_moves == 25 && !is_win(player)) {
-        return true;
-    }
-    return false;
+    return n_moves == CELL_COUNT && !is_win(player);
 }
 
 vector<bgf::Move<char>> DiaBoard::get_valid_moves(char symbol) const {
     vector<bgf::Move<char>> moves;
 
-    for (int r = 0; r < 7; r++) {
-        for (int c = 0; c < 7; c++) {
+    for (int r = 0; r < SIZE; r++) {
+        for (int c = 0; c < SIZE; c++) {
             if (board[r][c] == BLANK) {
                 moves.push_back(bgf::Move<char>(r, c, symbol));
             }
@@ -131,10 +128,14 @@ optional<bgf::Move<char>> DiaConsoleUI::get_human_move(const bgf::Player<char>& 
 
     // user typed something that isn't a number
     if (cin.fail()) {
+        if (cin.eof()) {
+            return nullopt;
+        }
         cin.clear();
-        cin.ignore(1000, '\n');
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         return nullopt;
     }
 
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     return bgf::Move<char>(row, col, player.get_symbol());
 }
