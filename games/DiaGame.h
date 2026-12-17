@@ -11,6 +11,10 @@ class DiaBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
     static constexpr char OUTSIDE = '#';
+    static constexpr int SIZE = 7;
+    static constexpr int CENTER = 3;
+    static constexpr int RADIUS = 3;
+    static constexpr int CELL_COUNT = 25;
     bool has_line(char symbol, int length, int dr, int dc) const;
 
 public:
