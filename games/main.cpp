@@ -87,12 +87,17 @@ void play_five() {
     game.run();
 }
 void play_word() {
-    auto ui = std::make_shared<WordConsoleUI>();
-    auto board = std::make_shared<WordBoard>();
-    auto players = ui->setup_players();
+    try {
+        auto ui = std::make_shared<WordConsoleUI>();
+        auto board = std::make_shared<WordBoard>();
+        auto players = ui->setup_players();
 
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
+        bgf::GameEngine<char> game(board, players, ui);
+        game.run();
+    }
+    catch (const std::exception& e) {
+        std::cout << e.what() << "\n";
+    }
 }
 void play_four() {
     auto ui = std::make_shared<FourInARowConsoleUI>();
@@ -122,7 +127,8 @@ int main() {
             << "Choose a game: ";
 
         int choice;
-        if (!(std::cin >> choice)) {
+        if (!(std::cin >> choice)) { 
+             if (std::cin.eof()) break;
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             continue;
