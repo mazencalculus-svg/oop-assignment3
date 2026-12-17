@@ -10,7 +10,6 @@
 class FourInARowBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
-    bool has_line(char symbol) const;
 public:
     FourInARowBoard();
 
