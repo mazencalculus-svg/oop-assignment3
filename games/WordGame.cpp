@@ -1,23 +1,29 @@
 #include "WordGame.h"
 #include <fstream>
 #include <iostream>
+#include <stdexcept>
 
 using namespace std;
+constexpr int SIZE = 3;
 
-WordBoard::WordBoard(const string& filename) : bgf::Board<char>(3, 3, BLANK) {
+WordBoard::WordBoard(const string& filename) : bgf::Board<char>(SIZE, SIZE, BLANK) {
     load_words(filename); }
 
 void WordBoard::load_words(const string& filename) {
-    // read 3-letter words from file
     ifstream in(filename);
+    if (!in) {
+        cerr << "Cannot open dictionary: " << filename << "\n";
+        throw runtime_error("cannot open dictionary"); }
     string w;
     while (in >> w) {
-        if (w.size() == 3) {
-            for (int i = 0; i < 3; ++i) {
-                if (w[i] >= 'a' && w[i] <= 'z') {
-                    w[i] = char(w[i] - 'a' + 'A'); }           
-            }
-            words.insert(w); } } }
+        if (w.size() == SIZE) {
+            for (char& ch : w) {
+                if (ch >= 'a' && ch <= 'z') {
+                    ch = char(ch - 'a' + 'A'); } }
+            words.insert(w); } }
+    if (words.empty()) {
+        cerr << "No usable words in: " << filename << "\n";
+        throw runtime_error("empty dictionary"); } }
 
 bool WordBoard::check_word(const string& s) const {
     if (s.size() != 3) {
@@ -31,33 +37,17 @@ bool WordBoard::check_word(const string& s) const {
     return words.count(s) > 0; }
 
 bool WordBoard::has_word_line() const {
-    // rows and cols
-    for (int i = 0; i < 3; ++i) {
-        string row_str = "";
-        row_str += board[i][0];
-        row_str += board[i][1];
-        row_str += board[i][2];
-
-        string col_str = "";
-        col_str += board[0][i];
-        col_str += board[1][i];
-        col_str += board[2][i];
-
-        if (check_word(row_str) || check_word(col_str)) {
-            return true; }  }
-
-    // diagonals
-    string d1 = "";
-    d1 += board[0][0];
-    d1 += board[1][1];
-    d1 += board[2][2];
-
-    string d2 = "";
-    d2 += board[0][2];
-    d2 += board[1][1];
-    d2 += board[2][0];
-
-    return check_word(d1) || check_word(d2); }
+    static constexpr int LINES[8][SIZE] = {
+        {0,1,2}, {3,4,5}, {6,7,8},
+        {0,3,6}, {1,4,7}, {2,5,8},
+        {0,4,8}, {2,4,6} };
+    string s(SIZE, BLANK);
+    for (const auto& line : LINES) {
+        for (int i = 0; i < SIZE; ++i) {
+            s[i] = board[line[i] / SIZE][line[i] % SIZE]; }
+        if (check_word(s)) {
+            return true; } }
+    return false; }
 
 bool WordBoard::update_board(const bgf::Move<char>& move) {
     int r = move.get_x();
@@ -98,7 +88,7 @@ bool WordBoard::is_win(const bgf::Player<char>& player) const {
 
 bool WordBoard::is_draw(const bgf::Player<char>& player) const {
     // board is full and no word
-    return n_moves == 9 && !is_win(player); }
+    return n_moves == SIZE * SIZE && !is_win(player); }
 
 
 unique_ptr<bgf::Board<char>> WordBoard::clone() const {
@@ -135,7 +125,7 @@ int WordSmartAI::minimax(bgf::Board<char>& b, int depth, bool is_max) const {
     if (wb->has_word_line()) {
         return is_max ? (-10 - depth) : (10 + depth); }
     
-    if (b.get_n_moves() == 9 || depth == 0) {
+    if (b.get_n_moves() == SIZE * SIZE || depth == 0) {
         return 0; }
     
     vector<bgf::Move<char>> cells = b.get_valid_moves(this->symbol);
@@ -243,14 +233,14 @@ array<shared_ptr<bgf::Player<char>>, 2> WordConsoleUI::setup_players() {
 optional<bgf::Move<char>> WordConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int r, c;
     char letter;
-    cout << "\n" << player.get_name() << ", enter row (0-2), col (0-2), and letter (A-Z): ";
+        cout << "\n" << player.get_name() << ", enter row (0-" << SIZE - 1 << "), col (0-" << SIZE - 1 << "), and letter (A-Z): ";
     cin >> r >> c >> letter;
     // wrong input
     if (cin.fail()) {
         cin.clear();
         cin.ignore(1000, '\n');
         return nullopt; }
-    if (r < 0 || r > 2 || c < 0 || c > 2) {
+     if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) {
         return nullopt;  }
     // make small letter capital
     if (letter >= 'a' && letter <= 'z') {
