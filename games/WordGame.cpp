@@ -12,18 +12,18 @@ WordBoard::WordBoard(const string& filename) : bgf::Board<char>(SIZE, SIZE, BLAN
 void WordBoard::load_words(const string& filename) {
     ifstream in(filename);
     if (!in) {
-        cerr << "Cannot open dictionary: " << filename << "\n";
-        throw runtime_error("cannot open dictionary"); }
+        throw runtime_error("cannot open dictionary: " + filename); }
+    auto loaded = make_shared<set<string>>();
     string w;
     while (in >> w) {
         if (w.size() == SIZE) {
             for (char& ch : w) {
                 if (ch >= 'a' && ch <= 'z') {
                     ch = char(ch - 'a' + 'A'); } }
-            words.insert(w); } }
-    if (words.empty()) {
-        cerr << "No usable words in: " << filename << "\n";
-        throw runtime_error("empty dictionary"); } }
+            loaded->insert(w); } }
+    if (loaded->empty()) {
+        throw runtime_error("no usable words in: " + filename); }
+    words = loaded; }
 
 bool WordBoard::check_word(const string& s) const {
     if (s.size() != SIZE) {
@@ -34,7 +34,7 @@ bool WordBoard::check_word(const string& s) const {
             return false;
         
     } }
-    return words.count(s) > 0; }
+    return words->count(s) > 0; }
 
 bool WordBoard::has_word_line() const {
     static constexpr int LINES[8][SIZE] = {
@@ -116,45 +116,38 @@ WordSmartAI::WordSmartAI(string name, char symbol)
       (symbol >= 'a' && symbol <= 'z') ? char(symbol - 'a' + 'A') : symbol,
       bgf::PlayerType::AI) {}
 
-int WordSmartAI::minimax(bgf::Board<char>& b, int depth, bool is_max) const {
+int WordSmartAI::minimax(bgf::Board<char>& b, int depth, bool is_max, int alpha, int beta) const {
     WordBoard* wb = dynamic_cast<WordBoard*>(&b);
     if (!wb) {
         return 0; }
-    
+
     // stop if game ended or depth is 0
     if (wb->has_word_line()) {
         return is_max ? (-10 - depth) : (10 + depth); }
-    
+
     if (b.get_n_moves() == SIZE * SIZE || depth == 0) {
         return 0; }
-    
+
     vector<bgf::Move<char>> cells = b.get_valid_moves(this->symbol);
-    if (is_max) {
-        int best = -1000000;
-        for (size_t i = 0; i < cells.size(); ++i) {
-            for (char ch = 'A'; ch <= 'Z'; ++ch) {
-                bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
-                b.update_board(m);
-                int val = minimax(b, depth - 1, false);
-                b.undo_move(m);
-                if (val > best) {
-                    best = val; } } }
-        
-        return best; }
-    
-    else {
-        int best = 1000000;
-        for (size_t i = 0; i < cells.size(); ++i) {
-            for (char ch = 'A'; ch <= 'Z'; ++ch) {
-                bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
-                b.update_board(m);
-                int val = minimax(b, depth - 1, true);
-                b.undo_move(m);
-                if (val < best) {
-                    best = val; }
-            }  }
-        return best; }  
-}
+    int best = is_max ? -1000000 : 1000000;
+    for (size_t i = 0; i < cells.size(); ++i) {
+        for (char ch = 'A'; ch <= 'Z'; ++ch) {
+            bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
+            b.update_board(m);
+            int val = minimax(b, depth - 1, !is_max, alpha, beta);
+            b.undo_move(m);
+            if (is_max) {
+                best = max(best, val);
+                alpha = max(alpha, best); }
+            else {
+                best = min(best, val);
+                beta = min(beta, best); }
+            // alpha-beta pruning
+            if (alpha >= beta) {
+                return best; }
+        }
+    }
+    return best; }
 
 optional<bgf::Move<char>> WordSmartAI::choose_move() {
     const bgf::Board<char>* ptr = this->get_board_ptr();
@@ -185,23 +178,29 @@ optional<bgf::Move<char>> WordSmartAI::choose_move() {
         }
     }
 
-    int best_val = -1000000;
-    bgf::Move<char> best_move(cells[0].get_x(), cells[0].get_y(), 'A');
+       int best_val = -1000000;
+    vector<bgf::Move<char>> best_moves;
 
     // try moves with depth 1
     for (size_t i = 0; i < cells.size(); ++i) {
         for (char ch = 'A'; ch <= 'Z'; ++ch) {
             bgf::Move<char> m(cells[i].get_x(), cells[i].get_y(), ch);
             sim->update_board(m);
-            int val = minimax(*sim, 1, false);
+            // best_val - 1 keeps the scores of tied moves exact
+            int val = minimax(*sim, 1, false, best_val - 1, 1000000);
             sim->undo_move(m);
             if (val > best_val) {
                 best_val = val;
-                best_move = m; }
+                best_moves.clear(); }
+            if (val == best_val) {
+                best_moves.push_back(m); }
         }
     }
 
-    return best_move; }
+    // pick randomly between equally good moves
+    static mt19937 rng{ random_device{}() };
+    uniform_int_distribution<size_t> pick(0, best_moves.size() - 1);
+    return best_moves[pick(rng)]; }
 
 WordConsoleUI::WordConsoleUI() : bgf::ConsoleUI<char>(3) {}
 
