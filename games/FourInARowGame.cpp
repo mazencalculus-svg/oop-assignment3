@@ -94,6 +94,4 @@ std::optional<bgf::Move<char>> FourInARowConsoleUI::get_human_move(const bgf::Pl
     // x is ignored, the board drops the mark
     return bgf::Move<char>(0, col, player.get_symbol());
 }
-    // x is ignored, the board drops the mark
-    return bgf::Move<char>(0, col, player.get_symbol());
-}
+   

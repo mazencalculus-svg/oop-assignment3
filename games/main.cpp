@@ -116,7 +116,7 @@ int main() {
             << "7. 4x4 x-o)\n"
             << "8. Pyramide x-o\n"
             << "9. numurical x-o\n"
-            << "11. infinity xo"
+            << "11. infinity xo\n"
             << "13. memory xo\n"
             << "0. Exit\n"
             << "Choose a game: ";
