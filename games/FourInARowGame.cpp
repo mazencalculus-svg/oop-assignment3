@@ -16,8 +16,6 @@ std::vector<bgf::Move<char>> FourInARowBoard::get_valid_moves(char symbol) const
     return moves;
 }
 
-// only the column matters, the mark falls to the lowest empty row,
-// so it always rests on the floor or right above an existing mark
 bool FourInARowBoard::update_board(const bgf::Move<char>& move) {
     int col = move.get_y();
     char symbol = move.get_symbol();
