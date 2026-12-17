@@ -42,9 +42,9 @@ FBFBoard::FBFBoard() : bgf::Board<char>(4, 4, BLANK) {
 bool FBFBoard::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
 
-        //looping over all 4 3*3 sqaures
+        //looping over all 4 3*3 squares
         for(int k = 0;k<4;k++){ 
-           //coordinate shift acording to which square is tested
+           //coordinate shift according to which square is tested
             int a = k % 2,b=k/2;
             // rows and columns
         for (int i = 0; i < 3; ++i) {
@@ -100,64 +100,68 @@ array<shared_ptr<bgf::Player<char>>, 2> FBFConsoleUI::setup_players() {
 }
 
 optional<bgf::Move<char>> FBFConsoleUI::get_human_move(const bgf::Player<char>& player) {
-    int r1, c1,r2, c2;
-    cout << player.get_name() << ", enter row, col of token to  be moved";
-    cin >> r1 >> c1;
+    int x1, y1,x2, y2;
+    cout << player.get_name() << ", enter row and col of token to be moved: ";
+    cin >> x1 >> y1;
+    
     // user typed something that isn't a number
     if (cin.fail()) {
         cin.clear();
         cin.ignore(1000, '\n');
         return nullopt;
     }
-    cout << player.get_name() << ", enter row, col where it is going to move";
-    cin >> r2 >> c2;
+    cout << endl;
+    cout << player.get_name() << ", enter row, col where it is going to move: ";
+    cin >> x2 >> y2;
+    
     // user typed something that isn't a number
     if (cin.fail()) {
         cin.clear();
         cin.ignore(1000, '\n');
         return nullopt;
     }
-    return bgf::Move<char>(r2, c2, player.get_symbol(), r1,c1);
+    cout << endl;
+    return bgf::Move<char>(x2, y2, player.get_symbol(), x1,y1);
 }
 
 
 bool FBFBoard::update_board(const bgf::Move<char>& move) {
-    int row = move.get_x();
-    int col = move.get_y();
-    int frow = move.get_from_x().value();
-    int fcol = move.get_from_y().value();
-    if (!in_bounds(row, col) || !in_bounds(frow, fcol)) {
+    int x2 = move.get_x();
+    int y2 = move.get_y();
+    int x1 = move.get_from_x().value();
+    int y1 = move.get_from_y().value();
+    if (!in_bounds(x2, y2) || !in_bounds(x1, y1)) {
         return false;
     }
-    //not blank,same symbol and diff in x + diff in y must be 1 or less(diag moves arent allowed)
-    if (board[row][col] != BLANK || abs(frow-row) + abs(fcol-col) > 1 || board[frow][fcol] != move.get_symbol()) {
+    //not blank,same symbol and diff in x + diff in y must be 1 only(diag moves arent allowed)
+    if (board[x2][y2] != BLANK || abs(x1-x2) + abs(y2-y1) != 1 || board[x1][y1] != move.get_symbol()) {
         return false;
     }
 
-    board[row][col] = move.get_symbol();
-    board[frow][fcol] = BLANK;
+    board[x2][y2] = move.get_symbol();
+    board[x1][y1] = BLANK;
     n_moves++;
     return true;
 }
 
 bool FBFBoard::is_draw(const bgf::Player<char>& player) const {
     
-    return false; // drawing is immpossiable
+    return false; // drawing is impossible
 }
-std::unique_ptr<bgf::Board<char>> FBFBoard::clone() const {
-    return std::make_unique<FBFBoard>(*this);
+unique_ptr<bgf::Board<char>> FBFBoard::clone() const {
+    return make_unique<FBFBoard>(*this);
 }
 bool FBFBoard::undo_move(const bgf::Move<char>& move) {
-    int x = move.get_x();
-    int y = move.get_y();
-    int fx = move.get_from_x().value();
-    int fy = move.get_from_y().value();
-    if (!in_bounds(fx,fy) || !in_bounds(x, y) || board[x][y] == BLANK || board[fx][fy] != BLANK) {
+    int x2 = move.get_x();
+    int y2 = move.get_y();
+    int x1 = move.get_from_x().value();
+    int y1 = move.get_from_y().value();
+    if (!in_bounds(x1,y1) || !in_bounds(x2, y2) || board[x2][y2] == BLANK || board[x1][y1] != BLANK) {
         return false;
     }
 
-    board[x][y] = BLANK;
-    board[fx][fy] = move.get_symbol();
+    board[x2][y2] = BLANK;
+    board[x1][y1] = move.get_symbol();
     --n_moves;
     return true;
 }
@@ -165,7 +169,7 @@ bool FBFBoard::undo_move(const bgf::Move<char>& move) {
 
 
 
-FBFMinimaxPlayer::FBFMinimaxPlayer(const std::string& name, char symbol, int depth)
+FBFMinimaxPlayer::FBFMinimaxPlayer(const string& name, char symbol, int depth)
     : bgf::Player<char>(name, symbol, bgf::PlayerType::AI),
       max_depth(depth),
       opponent("Opp", symbol == 'X' ? 'O' : 'X', bgf::PlayerType::HUMAN) {}
@@ -221,8 +225,8 @@ int FBFMinimaxPlayer::minimax(bgf::Board<char>& simBoard, int depth, bool isMaxi
             int score = minimax(simBoard, depth + 1, false, alpha, beta);
             simBoard.undo_move(move);
 
-            bestScore = std::max(bestScore, score);
-            alpha = std::max(alpha, bestScore);
+            bestScore = max(bestScore, score);
+            alpha = max(alpha, bestScore);
             if (beta <= alpha) break; // beta cutoff
         }
         return bestScore;
@@ -234,19 +238,19 @@ int FBFMinimaxPlayer::minimax(bgf::Board<char>& simBoard, int depth, bool isMaxi
             int score = minimax(simBoard, depth + 1, true, alpha, beta);
             simBoard.undo_move(move);
 
-            bestScore = std::min(bestScore, score);
-            beta = std::min(beta, bestScore);
+            bestScore = min(bestScore, score);
+            beta = min(beta, bestScore);
             if (beta <= alpha) break; // alpha cutoff
         }
         return bestScore;
     }
 }
 
-std::optional<bgf::Move<char>> FBFMinimaxPlayer::choose_move() {
-    if (!boardPtr) return std::nullopt;
+optional<bgf::Move<char>> FBFMinimaxPlayer::choose_move() {
+    if (!boardPtr) return nullopt;
 
     auto validMoves = boardPtr->get_valid_moves(get_symbol());
-    if (validMoves.empty()) return std::nullopt;
+    if (validMoves.empty()) return nullopt;
 
     // Search on a private copy so the real game state is never touched
     auto simBoard = boardPtr->clone();
@@ -255,7 +259,7 @@ std::optional<bgf::Move<char>> FBFMinimaxPlayer::choose_move() {
     // That lets us collect ALL equally good moves and pick one at random,
     // which stops the AI from shuffling the same token back and forth.
     int bestScore = -INF;
-    std::vector<bgf::Move<char>> bestMoves;
+    vector<bgf::Move<char>> bestMoves;
     for (const auto& move : validMoves) {
         simBoard->update_board(move);
         int score = minimax(*simBoard, 1, false, -INF, INF);
@@ -268,6 +272,6 @@ std::optional<bgf::Move<char>> FBFMinimaxPlayer::choose_move() {
         if (score == bestScore) bestMoves.push_back(move);
     }
 
-    std::uniform_int_distribution<int> dist(0, static_cast<int>(bestMoves.size()) - 1);
+    uniform_int_distribution<int> dist(0, static_cast<int>(bestMoves.size()) - 1);
     return bestMoves[dist(rng)];
 }
