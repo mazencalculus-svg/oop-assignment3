@@ -11,7 +11,7 @@
 class WordBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
-    std::set<std::string> words;
+        std::shared_ptr<const std::set<std::string>> words;
 
     void load_words(const std::string& filename);
     bool check_word(const std::string& s) const;
@@ -31,7 +31,7 @@ public:
 
 class WordSmartAI : public bgf::Player<char> {
 private:
-    int minimax(bgf::Board<char>& b, int depth, bool is_max) const;
+       int minimax(bgf::Board<char>& b, int depth, bool is_max, int alpha, int beta) const;
 
 public:
     WordSmartAI(std::string name, char symbol);
