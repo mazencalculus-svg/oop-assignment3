@@ -10,6 +10,8 @@
 class MisBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
+    static constexpr int SIZE = 3;
+    static constexpr int CELL_COUNT = 9;
     bool has_three(char symbol) const;
 
 public:
