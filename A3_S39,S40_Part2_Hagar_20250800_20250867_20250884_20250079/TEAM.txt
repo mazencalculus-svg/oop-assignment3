@@ -1,0 +1,24 @@
+// File with team details and who did which part of the code
+SECTION:       S39,40
+
+ZIP_FILE:      A3_S39,S40_Part2_Hagar_20250800_20250867_20250884_20250079.zip
+
+ID1:           20250884
+NAME1:         Mazen Mohamed Abdelrahman Mohamed
+FILES1:        InfGame.h,NumGame.h,NumGame.cpp,MemGame.h,MemGame.cpp,FBFGame.h,FBFGame.cpp,PyrGame.h,PyrGame.cpp,main.cpp,games-Windos.cpp
+
+ID2:           20250800
+NAME2:         Ahmad Hany Ibrahim Akrab
+FILES2:        NumGame.h,NumGame.cpp,MemGame.h,MemGame.cpp,FiveByFiveGame.h,FiveByFiveGame.cpp,WordGame.h,WordGame.cpp,dic.txt,games-Windos.cpp
+
+ID3:           20250867
+NAME3:         Omar Mohamed Abdelrahman Ali
+FILES3:        InfGame.h,InfGame.cpp,MemGame.h,MemGame.cpp,MisGame.h,MisGame.cpp,DiaGame.h,DiaGame.cpp,games-Windos.cpp
+
+ID4:           20250079
+NAME4:         Adham Kamal Muhammed Abu-Elfotouh
+FILES4:        InfGame.h,InfGame.cpp,MemGame.h,MemGame.cpp,SusBoard.h,SusBoard.cpp,FourInARowGame.h,FourInARowGame.cpp,games-Windos.cpp
+
+GITHUB:        https://github.com/mazencalculus-svg/oop-assignment3
+VIDEO_DESIGN:  https://drive.google.com/drive/folders/10b4yy8TjIRAOlfjs9TjZqdyQJHjplRT4?usp=sharing
+VIDEO_GUI:
