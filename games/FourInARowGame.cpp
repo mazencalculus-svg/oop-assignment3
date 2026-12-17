@@ -85,7 +85,8 @@ std::optional<bgf::Move<char>> FourInARowConsoleUI::get_human_move(const bgf::Pl
     std::cin >> col;
 
     // user typed something that isn't a number
-    if (std::cin.fail()) {
+    if (std::cin.fail()) 
+    {
         std::cin.clear();
         std::cin.ignore(1000, '\n');
         return std::nullopt;
